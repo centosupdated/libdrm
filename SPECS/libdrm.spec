@@ -2,8 +2,8 @@
 
 Summary: Direct Rendering Manager runtime library
 Name: libdrm
-Version: 2.4.47
-Release: 2%{?dist}
+Version: 2.4.50
+Release: 1.1%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://dri.sourceforge.net
@@ -36,8 +36,6 @@ Patch3: libdrm-make-dri-perms-okay.patch
 Patch4: libdrm-2.4.0-no-bc.patch
 # make rule to print the list of test programs
 Patch5: libdrm-2.4.25-check-programs.patch
-# fix nouveau with gcc 4.8
-Patch6: 0001-nouveau-prevent-undefined-behavior-in-nouveau_pushbu.patch
 
 %description
 Direct Rendering Manager runtime library
@@ -65,7 +63,6 @@ Requires: libdrm = %{version}-%{release}
 %patch3 -p1 -b .forceperms
 %patch4 -p1 -b .no-bc
 %patch5 -p1 -b .check
-%patch6 -p1 -b .gcc48
 
 %build
 autoreconf -v --install || exit 1
@@ -207,14 +204,24 @@ done
 %{_mandir}/man7/drm*.7*
 
 %changelog
-* Fri Nov 08 2013 Dave Airlie <airlied@redhat.com> 2.4.47-2
-- fix nouveau with gcc 4.8
+* Wed Feb 12 2014 Adam Jackson <ajax@redhat.com> 2.4.50-1.1
+- Mass rebuild
 
-* Wed Oct 23 2013 Jerome Glisse <jglisse@redhat.com> 2.4.47-1
+* Thu Dec 05 2013 Dave Airlie <airlied@redhat.com> 2.4.50-1
+- libdrm 2.4.50
+
+* Mon Dec 02 2013 Dave Airlie <airlied@redhat.com> 2.4.49-2
+- backport two fixes from master
+
+* Sun Nov 24 2013 Dave Airlie <airlied@redhat.com> 2.4.49-1
+- libdrm 2.4.49
+
+* Fri Nov 08 2013 Dave Airlie <airlied@redhat.com> 2.4.47-1
 - libdrm 2.4.47
 
-* Thu Jul 04 2013 Dave Airlie <airlied@redhat.com> 2.4.46-2
-- RHEL7 rpmdiff fixes
+- add fix for nouveau with gcc 4.8
+* Sat Aug 03 2013 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.4.46-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_20_Mass_Rebuild
 
 * Wed Jul 03 2013 Dave Airlie <airlied@redhat.com> 2.4.46-1
 - libdrm 2.4.46
