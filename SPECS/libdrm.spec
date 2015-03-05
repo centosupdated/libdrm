@@ -2,8 +2,8 @@
 
 Summary: Direct Rendering Manager runtime library
 Name: libdrm
-Version: 2.4.50
-Release: 1.1%{?dist}
+Version: 2.4.56
+Release: 2%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://dri.sourceforge.net
@@ -36,6 +36,8 @@ Patch3: libdrm-make-dri-perms-okay.patch
 Patch4: libdrm-2.4.0-no-bc.patch
 # make rule to print the list of test programs
 Patch5: libdrm-2.4.25-check-programs.patch
+# add latest AMD pci ids.
+Patch10: amd-pci-ids.patch
 
 %description
 Direct Rendering Manager runtime library
@@ -63,6 +65,7 @@ Requires: libdrm = %{version}-%{release}
 %patch3 -p1 -b .forceperms
 %patch4 -p1 -b .no-bc
 %patch5 -p1 -b .check
+%patch10 -p1 -b .amdpci
 
 %build
 autoreconf -v --install || exit 1
@@ -204,6 +207,12 @@ done
 %{_mandir}/man7/drm*.7*
 
 %changelog
+* Mon Aug 25 2014 Dave Airlie <airlied@redhat.com> 2.4.56-2
+- add updated AMD PCI IDs
+
+* Fri Aug 15 2014 Dave Airlie <airlied@redhat.com> 2.4.56-1
+- libdrm 2.4.56
+
 * Wed Feb 12 2014 Adam Jackson <ajax@redhat.com> 2.4.50-1.1
 - Mass rebuild
 
