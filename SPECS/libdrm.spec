@@ -2,8 +2,8 @@
 
 Summary: Direct Rendering Manager runtime library
 Name: libdrm
-Version: 2.4.56
-Release: 2%{?dist}
+Version: 2.4.60
+Release: 3%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://dri.sourceforge.net
@@ -27,6 +27,9 @@ BuildRequires: libudev-devel
 BuildRequires: libatomic_ops-devel
 BuildRequires: libpciaccess-devel
 BuildRequires: libxslt docbook-style-xsl
+%ifarch %{ix86} x86_64 ppc ppc64 ppc64le s390x armv7hl aarch64
+BuildRequires: valgrind-devel
+%endif
 
 Source2: 91-drm-modeset.rules
 
@@ -36,8 +39,9 @@ Patch3: libdrm-make-dri-perms-okay.patch
 Patch4: libdrm-2.4.0-no-bc.patch
 # make rule to print the list of test programs
 Patch5: libdrm-2.4.25-check-programs.patch
-# add latest AMD pci ids.
-Patch10: amd-pci-ids.patch
+
+# backport nouveau fix
+Patch10: 0001-nouveau-restore-check-that-avoids-multiple-user-bos-.patch
 
 %description
 Direct Rendering Manager runtime library
@@ -55,26 +59,27 @@ Direct Rendering Manager development package
 %package -n drm-utils
 Summary: Direct Rendering Manager utilities
 Group: Development/Tools
+Requires: libdrm = %{version}-%{release}
 
 %description -n drm-utils
 Utility programs for the kernel DRM interface.  Will void your warranty.
-Requires: libdrm = %{version}-%{release}
 
 %prep
 %setup -q %{?gitdate:-n %{name}-%{gitdate}}
 %patch3 -p1 -b .forceperms
 %patch4 -p1 -b .no-bc
 %patch5 -p1 -b .check
-%patch10 -p1 -b .amdpci
+%patch10 -p1 -b .nouveau
 
 %build
 autoreconf -v --install || exit 1
 %configure \
 %ifarch %{arm}
 	--enable-exynos-experimental-api \
-	--enable-freedreno-experimental-api \
 	--enable-omap-experimental-api \
+	--enable-tegra-experimental-api \
 %endif
+	--enable-install-test-programs \
 	--enable-udev
 make %{?_smp_mflags}
 pushd tests
@@ -115,10 +120,14 @@ done
 %ifarch %{arm}
 %{_libdir}/libdrm_exynos.so.1
 %{_libdir}/libdrm_exynos.so.1.0.0
-%{_libdir}/libdrm_freedreno.so.1
-%{_libdir}/libdrm_freedreno.so.1.0.0
 %{_libdir}/libdrm_omap.so.1
 %{_libdir}/libdrm_omap.so.1.0.0
+%{_libdir}/libdrm_tegra.so.0
+%{_libdir}/libdrm_tegra.so.0.0.0
+%endif
+%ifarch %{arm} aarch64
+%{_libdir}/libdrm_freedreno.so.1
+%{_libdir}/libdrm_freedreno.so.1.0.0
 %endif
 %{_libdir}/libdrm_radeon.so.1
 %{_libdir}/libdrm_radeon.so.1.0.1
@@ -132,12 +141,6 @@ done
 %defattr(-,root,root,-)
 %{_bindir}/dristat
 %{_bindir}/drmstat
-%ifarch %{ix86} x86_64 ia64
-%{_bindir}/gem_basic
-%{_bindir}/gem_flink
-%{_bindir}/gem_mmap
-%{_bindir}/gem_readwrite
-%endif
 %{_bindir}/getclient
 %{_bindir}/getstats
 %{_bindir}/getversion
@@ -145,6 +148,11 @@ done
 %{_bindir}/openclose
 %{_bindir}/setversion
 %{_bindir}/updatedraw
+%{_bindir}/modetest
+%{_bindir}/modeprint
+%{_bindir}/vbltest
+%{_bindir}/kmstest
+%exclude %{_bindir}/exynos*
 
 %files devel
 %defattr(-,root,root,-)
@@ -164,9 +172,12 @@ done
 %ifarch %{arm}
 %{_includedir}/libdrm/exynos_drmif.h
 %{_includedir}/libdrm/omap_drmif.h
+%{_includedir}/libdrm/tegra.h
 %{_includedir}/exynos/
-%{_includedir}/freedreno/
 %{_includedir}/omap/
+%endif
+%ifarch %{arm} aarch64
+%{_includedir}/freedreno/
 %endif
 %{_includedir}/libdrm/radeon_bo.h
 %{_includedir}/libdrm/radeon_bo_gem.h
@@ -186,6 +197,9 @@ done
 %ifarch %{arm}
 %{_libdir}/libdrm_exynos.so
 %{_libdir}/libdrm_omap.so
+%{_libdir}/libdrm_tegra.so
+%endif
+%ifarch %{arm} aarch64
 %{_libdir}/libdrm_freedreno.so
 %endif
 %{_libdir}/libdrm_radeon.so
@@ -197,8 +211,11 @@ done
 %endif
 %ifarch %{arm}
 %{_libdir}/pkgconfig/libdrm_exynos.pc
-%{_libdir}/pkgconfig/libdrm_freedreno.pc
 %{_libdir}/pkgconfig/libdrm_omap.pc
+%{_libdir}/pkgconfig/libdrm_tegra.pc
+%endif
+%ifarch %{arm} aarch64
+%{_libdir}/pkgconfig/libdrm_freedreno.pc
 %endif
 %{_libdir}/pkgconfig/libdrm_radeon.pc
 %{_libdir}/pkgconfig/libdrm_nouveau.pc
@@ -207,14 +224,56 @@ done
 %{_mandir}/man7/drm*.7*
 
 %changelog
-* Mon Aug 25 2014 Dave Airlie <airlied@redhat.com> 2.4.56-2
-- add updated AMD PCI IDs
+* Fri May 22 2015 Dave Airlie <airlied@redhat.com> 2.4.60-3
+- backport nouveau fix from 2.4.61
 
-* Fri Aug 15 2014 Dave Airlie <airlied@redhat.com> 2.4.56-1
+* Mon May 04 2015 Benjamin Tissoires <benjamin.tissoires@redhat.com> 2.4.60-2
+- RHEL7 rpmdiff fixes
+
+* Mon Mar 23 2015 Dave Airlie <airlied@redhat.com> 2.4.60-1
+- libdrm 2.4.60
+
+* Fri Jan 23 2015 Rob Clark <rclark@redhat.com> 2.4.59-4
+- No we don't actually want to install the exynos tests
+
+* Fri Jan 23 2015 Rob Clark <rclark@redhat.com> 2.4.59-3
+- Add test apps to drm-utils package
+
+* Thu Jan 22 2015 Peter Robinson <pbrobinson@fedoraproject.org> 2.4.59-2
+- Enable tegra
+
+* Thu Jan 22 2015 Dave Airlie <airlied@redhat.com> 2.4.59-1
+- libdrm 2.4.59
+
+* Wed Nov 19 2014 Dan Horák <dan[at]danny.cz> 2.4.58-3
+- valgrind available only on selected arches
+
+* Tue Nov 18 2014 Adam Jackson <ajax@redhat.com> 2.4.58-2
+- BR: valgrind-devel so we get ioctl annotations
+
+* Thu Oct 02 2014 Adam Jackson <ajax@redhat.com> 2.4.58-1
+- libdrm 2.4.58
+
+* Sun Aug 17 2014 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.4.56-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_21_22_Mass_Rebuild
+
+* Mon Aug 04 2014 Dave Airlie <airlied@redhat.com> 2.4.56-1
 - libdrm 2.4.56
 
-* Wed Feb 12 2014 Adam Jackson <ajax@redhat.com> 2.4.50-1.1
-- Mass rebuild
+* Mon Jul  7 2014 Peter Robinson <pbrobinson@fedoraproject.org> 2.4.54-3
+- Build freedreno support on aarch64 too
+
+* Sat Jun 07 2014 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.4.54-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_21_Mass_Rebuild
+
+* Sat May 03 2014 Dennis Gilmore <dennis@ausil.us> 2.4.54-1
+- libdrm 2.4.54
+
+* Sun Apr 13 2014 Dave Airlie <airlied@redhat.com> 2.4.53-1
+- libdrm 2.4.53
+
+* Sat Feb 08 2014 Adel Gadllah <adel.gadllah@gmail.com> 2.4.52-1
+- libdrm 2.4.52
 
 * Thu Dec 05 2013 Dave Airlie <airlied@redhat.com> 2.4.50-1
 - libdrm 2.4.50
