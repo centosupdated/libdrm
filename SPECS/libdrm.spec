@@ -2,7 +2,7 @@
 
 Summary: Direct Rendering Manager runtime library
 Name: libdrm
-Version: 2.4.60
+Version: 2.4.67
 Release: 3%{?dist}
 License: MIT
 Group: System Environment/Libraries
@@ -30,6 +30,7 @@ BuildRequires: libxslt docbook-style-xsl
 %ifarch %{ix86} x86_64 ppc ppc64 ppc64le s390x armv7hl aarch64
 BuildRequires: valgrind-devel
 %endif
+BuildRequires: xorg-x11-util-macros
 
 Source2: 91-drm-modeset.rules
 
@@ -40,8 +41,13 @@ Patch4: libdrm-2.4.0-no-bc.patch
 # make rule to print the list of test programs
 Patch5: libdrm-2.4.25-check-programs.patch
 
-# backport nouveau fix
-Patch10: 0001-nouveau-restore-check-that-avoids-multiple-user-bos-.patch
+# Missing PCI IDs.
+Patch10: 0001-intel-Adding-missing-Broxton-PCI-IDs.patch
+Patch11: 0001-intel-skl-Add-missing-SKL-PCI-IDs.patch
+
+# Kbl PCI IDs.
+Patch12: 0001-intel-Add-more-Kabylake-PCI-IDs.patch
+Patch13: 0002-intel-Removing-PCI-IDs-that-are-no-longer-listed-as-.patch
 
 %description
 Direct Rendering Manager runtime library
@@ -69,7 +75,10 @@ Utility programs for the kernel DRM interface.  Will void your warranty.
 %patch3 -p1 -b .forceperms
 %patch4 -p1 -b .no-bc
 %patch5 -p1 -b .check
-%patch10 -p1 -b .nouveau
+%patch10 -p1 -b .bxtid
+%patch11 -p1 -b .sklid
+%patch12 -p1 -b .kblid1
+%patch13 -p1 -b .kblid2
 
 %build
 autoreconf -v --install || exit 1
@@ -91,7 +100,7 @@ make install DESTDIR=$RPM_BUILD_ROOT
 pushd tests
 mkdir -p $RPM_BUILD_ROOT%{_bindir}
 for foo in $(make check-programs) ; do
- install -m 0755 .libs/$foo $RPM_BUILD_ROOT%{_bindir}
+libtool --mode=install install -m 0755 $foo %{buildroot}%{_bindir}
 done
 popd
 # SUBDIRS=libdrm
@@ -129,6 +138,8 @@ done
 %{_libdir}/libdrm_freedreno.so.1
 %{_libdir}/libdrm_freedreno.so.1.0.0
 %endif
+%{_libdir}/libdrm_amdgpu.so.1
+%{_libdir}/libdrm_amdgpu.so.1.0.0
 %{_libdir}/libdrm_radeon.so.1
 %{_libdir}/libdrm_radeon.so.1.0.1
 %{_libdir}/libdrm_nouveau.so.2
@@ -141,6 +152,7 @@ done
 %defattr(-,root,root,-)
 %{_bindir}/dristat
 %{_bindir}/drmstat
+%{_bindir}/drmdevice
 %{_bindir}/getclient
 %{_bindir}/getstats
 %{_bindir}/getversion
@@ -152,7 +164,13 @@ done
 %{_bindir}/modeprint
 %{_bindir}/vbltest
 %{_bindir}/kmstest
+%{_bindir}/kms-steal-crtc
+%{_bindir}/kms-universal-planes
 %exclude %{_bindir}/exynos*
+%exclude %{_bindir}/drmsl
+%exclude %{_bindir}/hash
+%exclude %{_bindir}/proptest
+%exclude %{_bindir}/random
 
 %files devel
 %defattr(-,root,root,-)
@@ -178,7 +196,10 @@ done
 %endif
 %ifarch %{arm} aarch64
 %{_includedir}/freedreno/
+%{_includedir}/libdrm/vc4_packet.h
+%{_includedir}/libdrm/vc4_qpu_defines.h
 %endif
+%{_includedir}/libdrm/amdgpu.h
 %{_includedir}/libdrm/radeon_bo.h
 %{_includedir}/libdrm/radeon_bo_gem.h
 %{_includedir}/libdrm/radeon_bo_int.h
@@ -187,8 +208,9 @@ done
 %{_includedir}/libdrm/radeon_cs_int.h
 %{_includedir}/libdrm/radeon_surface.h
 %{_includedir}/libdrm/r600_pci_ids.h
-%{_includedir}/libdrm/nouveau.h
 %{_includedir}/libdrm/*_drm.h
+%{_includedir}/libdrm/nouveau/*.h
+%{_includedir}/libdrm/nouveau/nvif/*.h
 %{_includedir}/libkms
 %{_libdir}/libdrm.so
 %ifarch %{ix86} x86_64 ia64
@@ -203,6 +225,7 @@ done
 %{_libdir}/libdrm_freedreno.so
 %endif
 %{_libdir}/libdrm_radeon.so
+%{_libdir}/libdrm_amdgpu.so
 %{_libdir}/libdrm_nouveau.so
 %{_libdir}/libkms.so
 %{_libdir}/pkgconfig/libdrm.pc
@@ -216,14 +239,25 @@ done
 %endif
 %ifarch %{arm} aarch64
 %{_libdir}/pkgconfig/libdrm_freedreno.pc
+%{_libdir}/pkgconfig/libdrm_vc4.pc
 %endif
 %{_libdir}/pkgconfig/libdrm_radeon.pc
+%{_libdir}/pkgconfig/libdrm_amdgpu.pc
 %{_libdir}/pkgconfig/libdrm_nouveau.pc
 %{_libdir}/pkgconfig/libkms.pc
 %{_mandir}/man3/drm*.3*
 %{_mandir}/man7/drm*.7*
 
 %changelog
+* Tue Aug 09 2016 Rob Clark <rclark@redhat.com> - 2.4.67-3
+- kbl pci ids.
+
+* Tue Jun 14 2016 Dave Airlie <airlied@redhat.com> - 2.4.67-2
+- add missing intel pci ids.
+
+* Fri Feb 19 2016 Dave Airlie <airlied@redhat.com> 2.4.67-1
+- libdrm 2.4.67
+
 * Fri May 22 2015 Dave Airlie <airlied@redhat.com> 2.4.60-3
 - backport nouveau fix from 2.4.61
 
