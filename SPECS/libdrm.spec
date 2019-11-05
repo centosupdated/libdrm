@@ -47,7 +47,7 @@ end}
 
 Name:           libdrm
 Summary:        Direct Rendering Manager runtime library
-Version:        2.4.96
+Version:        2.4.98
 Release:        2%{?dist}
 License:        MIT
 
@@ -143,7 +143,6 @@ install -Dpm0644 -t %{buildroot}%{_udevrulesdir} %{S:2}
 %ldconfig_scriptlets
 
 %files
-%doc README
 %{_libdir}/libdrm.so.2
 %{_libdir}/libdrm.so.2.4.0
 %dir %{_datadir}/libdrm
@@ -283,6 +282,15 @@ install -Dpm0644 -t %{buildroot}%{_udevrulesdir} %{S:2}
 %endif
 
 %changelog
+* Fri Aug 09 2019 Dave Airlie <airlied@redhat.com> - 2.4.98-2
+- rebuild for annobin
+
+* Thu May 09 2019 Dave Airlie <airlied@redhat.com> - 2.4.98-1
+- Update to 2.4.98
+
+* Wed May 08 2019 Dave Airlie <airlied@redhat.com> - 2.4.97-1
+- Update to 2.4.97
+
 * Mon Nov 19 2018 Adam Jackson <ajax@redhat.com> - 2.4.96-2
 - Strip RPATH from %%{_bindir}/drmdevice
 
