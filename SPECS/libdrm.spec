@@ -47,7 +47,7 @@ end}
 
 Name:           libdrm
 Summary:        Direct Rendering Manager runtime library
-Version:        2.4.98
+Version:        2.4.100
 Release:        1%{?dist}
 License:        MIT
 
@@ -282,6 +282,12 @@ install -Dpm0644 -t %{buildroot}%{_udevrulesdir} %{S:2}
 %endif
 
 %changelog
+* Thu Nov 14 2019 Dave Airlie <airlied@redhat.com> - 2.4.100-1
+- Update to 2.4.100
+
+* Fri Aug 09 2019 Dave Airlie <airlied@redhat.com> - 2.4.98-2
+- rebuild for annobin
+
 * Thu May 09 2019 Dave Airlie <airlied@redhat.com> - 2.4.98-1
 - Update to 2.4.98
 
