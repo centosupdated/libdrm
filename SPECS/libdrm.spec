@@ -47,12 +47,12 @@ end}
 
 Name:           libdrm
 Summary:        Direct Rendering Manager runtime library
-Version:        2.4.100
+Version:        2.4.101
 Release:        1%{?dist}
 License:        MIT
 
 URL:            https://dri.freedesktop.org
-Source0:        %{url}/libdrm/%{name}-%{version}.tar.bz2
+Source0:        %{url}/libdrm/%{name}-%{version}.tar.xz
 Source2:        91-drm-modeset.rules
 
 BuildRequires:  meson >= 0.43
@@ -282,6 +282,9 @@ install -Dpm0644 -t %{buildroot}%{_udevrulesdir} %{S:2}
 %endif
 
 %changelog
+* Tue May 26 2020 Dave Airlie <airlied@redhat.com> - 2.4.101-1
+- Update to 2.4.101
+
 * Thu Nov 14 2019 Dave Airlie <airlied@redhat.com> - 2.4.100-1
 - Update to 2.4.100
 
