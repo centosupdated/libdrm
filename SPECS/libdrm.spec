@@ -47,8 +47,8 @@ end}
 
 Name:           libdrm
 Summary:        Direct Rendering Manager runtime library
-Version:        2.4.103
-Release:        1%{?dist}
+Version:        2.4.106
+Release:        2%{?dist}
 License:        MIT
 
 URL:            https://dri.freedesktop.org
@@ -67,9 +67,7 @@ BuildRequires:  pkgconfig(pciaccess) >= 0.10
 BuildRequires:  pkgconfig(cairo)
 %endif
 %if %{with man_pages}
-BuildRequires:  %{_bindir}/xsltproc
-BuildRequires:  %{_bindir}/sed
-BuildRequires:  docbook-style-xsl
+BuildRequires:  python3-docutils
 %endif
 %if %{with valgrind}
 BuildRequires:  valgrind-devel
@@ -91,6 +89,9 @@ Direct Rendering Manager runtime library
 Summary:        Direct Rendering Manager development package
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       kernel-headers
+%if %{with valgrind}
+Requires:  valgrind-devel
+%endif
 
 %description devel
 Direct Rendering Manager development package.
@@ -282,6 +283,12 @@ install -Dpm0644 -t %{buildroot}%{_udevrulesdir} %{S:2}
 %endif
 
 %changelog
+* Tue May 25 2021 Dave Airlie <airlied@redhat.com> - 2.4.106-2
+- Fixup requires for devel packages
+
+* Tue May 18 2021 Dave Airlie <airlied@redhat.com> - 2.4.106-1
+- Update to 2.4.106
+
 * Wed Nov 04 2020 Dave Airlie <airlied@redhat.com> - 2.4.103-1
 - Update to 2.4.103
 
