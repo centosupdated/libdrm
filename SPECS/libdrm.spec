@@ -47,8 +47,8 @@ end}
 
 Name:           libdrm
 Summary:        Direct Rendering Manager runtime library
-Version:        2.4.107
-Release:        3%{?dist}
+Version:        2.4.108
+Release:        1%{?dist}
 License:        MIT
 
 URL:            https://dri.freedesktop.org
@@ -269,6 +269,7 @@ cp %{SOURCE1} %{buildroot}%{_docdir}/libdrm
 
 %if %{with install_test_programs}
 %files -n drm-utils
+%{_bindir}/amdgpu_stress
 %{_bindir}/drmdevice
 %exclude %{_bindir}/etnaviv_*
 %exclude %{_bindir}/exynos_*
@@ -284,6 +285,9 @@ cp %{SOURCE1} %{buildroot}%{_docdir}/libdrm
 %endif
 
 %changelog
+* Mon Nov 22 2021 Dave Airlie <airlied@redhat.com> - 2.4.108-1
+- Update to 2.4.108
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 2.4.107-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
