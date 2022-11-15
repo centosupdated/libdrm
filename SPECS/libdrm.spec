@@ -6,7 +6,6 @@
   print(string.format("-D%s=%s", option, value))
 end}
 
-%bcond_without libkms
 %ifarch %{ix86} x86_64
 %bcond_without intel
 %else
@@ -47,7 +46,7 @@ end}
 
 Name:           libdrm
 Summary:        Direct Rendering Manager runtime library
-Version:        2.4.108
+Version:        2.4.111
 Release:        1%{?dist}
 License:        MIT
 
@@ -108,7 +107,6 @@ Utility programs for the kernel DRM interface.  Will void your warranty.
 
 %build
 %meson \
-  %{bcond_meson libkms}                \
   %{bcond_meson intel}                 \
   %{bcond_meson radeon}                \
   %{bcond_meson amdgpu}                \
@@ -148,10 +146,6 @@ cp %{SOURCE1} %{buildroot}%{_docdir}/libdrm
 %{_libdir}/libdrm.so.2
 %{_libdir}/libdrm.so.2.4.0
 %dir %{_datadir}/libdrm
-%if %{with libkms}
-%{_libdir}/libkms.so.1
-%{_libdir}/libkms.so.1.0.0
-%endif
 %if %{with intel}
 %{_libdir}/libdrm_intel.so.1
 %{_libdir}/libdrm_intel.so.1.0.0
@@ -202,11 +196,6 @@ cp %{SOURCE1} %{buildroot}%{_docdir}/libdrm
 %{_includedir}/libdrm/*_drm.h
 %{_libdir}/libdrm.so
 %{_libdir}/pkgconfig/libdrm.pc
-%if %{with libkms}
-%{_includedir}/libkms/
-%{_libdir}/libkms.so
-%{_libdir}/pkgconfig/libkms.pc
-%endif
 %if %{with intel}
 %{_includedir}/libdrm/intel_*.h
 %{_libdir}/libdrm_intel.so
@@ -273,18 +262,19 @@ cp %{SOURCE1} %{buildroot}%{_docdir}/libdrm
 %{_bindir}/drmdevice
 %exclude %{_bindir}/etnaviv_*
 %exclude %{_bindir}/exynos_*
-%{_bindir}/kms-steal-crtc
-%{_bindir}/kms-universal-planes
-%if %{with libkms}
-%{_bindir}/kmstest
-%endif
 %{_bindir}/modeprint
 %{_bindir}/modetest
 %{_bindir}/proptest
 %{_bindir}/vbltest
+%if %{with tegra}
+%{_bindir}/tegra-*
+%endif
 %endif
 
 %changelog
+* Fri Jun 10 2022 Dave Airlie <airlied@redhat.com> - 2.4.111-1
+- Update to 2.4.111
+
 * Mon Nov 22 2021 Dave Airlie <airlied@redhat.com> - 2.4.108-1
 - Update to 2.4.108
 
